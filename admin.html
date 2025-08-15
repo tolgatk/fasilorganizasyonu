@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Paneli - Fasıl Organizasyonu</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <style>
+        /* Admin panel specific styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--current-text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated background elements */
+        .animated-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 8s;
+        }
+
+        .floating-shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+            animation-duration: 10s;
+        }
+
+        .floating-shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+            animation-duration: 7s;
+        }
+
+        .floating-shape:nth-child(4) {
+            width: 100px;
+            height: 100px;
+            top: 30%;
+            right: 30%;
+            animation-delay: 1s;
+            animation-duration: 9s;
+        }
+
+        .floating-shape:nth-child(5) {
+            width: 40px;
+            height: 40px;
+            bottom: 40%;
+            right: 10%;
+            animation-delay: 3s;
+            animation-duration: 6s;
+        }
+
+        /* Music note animations */
+        .music-note {
+            position: absolute;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 24px;
+            animation: musicFloat 8s linear infinite;
+            opacity: 0;
+        }
+
+        .music-note:nth-child(6) {
+            top: 15%;
+            left: 25%;
+            animation-delay: 0s;
+        }
+
+        .music-note:nth-child(7) {
+            top: 45%;
+            right: 25%;
+            animation-delay: 2s;
+        }
+
+        .music-note:nth-child(8) {
+            bottom: 25%;
+            left: 35%;
+            animation-delay: 4s;
+        }
+
+        .music-note:nth-child(9) {
+            top: 70%;
+            right: 40%;
+            animation-delay: 6s;
+        }
+
+        /* Keyframe animations */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(120deg); }
+            66% { transform: translateY(10px) rotate(240deg); }
+        }
+
+        @keyframes musicFloat {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) scale(0.5);
+            }
+            20% {
+                opacity: 1;
+                transform: translateY(0px) scale(1);
+            }
+            80% {
+                opacity: 1;
+                transform: translateY(-20px) scale(1);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-40px) scale(0.5);
+            }
+        }
+        .admin-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: all 0.3s ease;
+        }
+
+        .admin-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+        .admin-container h1 {
+            color: var(--primary);
+            margin-bottom: 24px;
+            font-size: 2rem;
+        }
+        .admin-container p {
+            color: var(--current-muted);
+            margin-bottom: 32px;
+        }
+        .admin-container .btn {
+            width: 100%;
+            margin-top: 16px;
+        }
+        /* Login form styling */
+        .admin-form {
+            text-align: left;
+        }
+        .admin-form .field {
+            margin-bottom: 20px;
+        }
+        .admin-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+        }
+        .admin-form input[type="text"],
+        .admin-form input[type="password"] {
+            width: calc(100% - 24px);
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            backdrop-filter: blur(10px);
+        }
+        .admin-form input[type="text"]:focus,
+        .admin-form input[type="password"]:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+            transform: translateY(-2px);
+        }
+        .admin-form button {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+        .admin-form button:hover {
+            background: linear-gradient(135deg, #5a6fd8, #6a4190);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        .admin-form button:disabled {
+            background: var(--current-muted);
+            cursor: not-allowed;
+            transform: none;
+        }
+        .error-message {
+            color: #ef4444;
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        .success-message {
+            color: #10b981;
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            display: none;
+        }
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid transparent;
+            border-top: 2px solid currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 8px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: var(--current-muted);
+            text-decoration: none;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        .back-link:hover {
+            color: var(--current-text);
+        }
+
+        /* Security warning styles */
+        .security-warning {
+            background: rgba(255, 193, 7, 0.1);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #856404;
+            font-size: 14px;
+        }
+
+        .lockout-warning {
+            background: rgba(220, 53, 69, 0.1);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #721c24;
+            font-size: 14px;
+        }
+
+        .attempts-counter {
+            font-size: 12px;
+            color: #666;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Elements -->
+    <div class="animated-bg">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="music-note">♪</div>
+        <div class="music-note">♫</div>
+        <div class="music-note">♬</div>
+        <div class="music-note">♩</div>
+    </div>
+    
+    <div class="admin-container">
+        <h1>Admin Paneli</h1>
+        <p>İçerikleri yönetmek için giriş yapın.</p>
+        
+        <!-- Security Warning -->
+        <div class="security-warning">
+            ⚠️ Güvenlik: Bu panel sadece yetkili kişiler içindir. 
+            <br>Şüpheli giriş denemeleri kaydedilir ve raporlanır.
+        </div>
+        
+        <!-- Error/Success Messages -->
+        <div id="errorMessage" class="error-message"></div>
+        <div id="successMessage" class="success-message"></div>
+        
+        <!-- Login Form -->
+        <form id="loginForm" class="admin-form">
+            <div class="field">
+                <label for="username">Kullanıcı Adı</label>
+                <input type="text" id="username" name="username" required autocomplete="username">
+            </div>
+            <div class="field">
+                <label for="password">Şifre</label>
+                <input type="password" id="password" name="password" required autocomplete="current-password">
+            </div>
+            <button type="submit" id="loginButton">
+                Giriş Yap
+            </button>
+        </form>
+        
+        <!-- Login Attempts Counter -->
+        <div id="attemptsCounter" class="attempts-counter">
+            Kalan giriş denemesi: <span id="remainingAttempts">5</span>
+        </div>
+        
+        <!-- Security Log (Hidden by default) -->
+        <div id="securityLog" style="display: none; margin-top: 20px; padding: 15px; background: rgba(0,0,0,0.05); border-radius: 8px; font-size: 12px; text-align: left;">
+            <strong>Güvenlik Log:</strong>
+            <div id="logContent"></div>
+        </div>
+        
+        <a href="index.html" class="back-link">← Ana Sayfaya Dön</a>
+        
+        <!-- Debug: Security Log Toggle (Remove in production) -->
+        <div style="margin-top: 20px; text-align: center;">
+            <button onclick="toggleSecurityLog()" style="background: none; border: 1px solid #ccc; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; opacity: 0.6;">
+                🔍 Güvenlik Log
+            </button>
+            <button onclick="testHash()" style="background: none; border: 1px solid #ccc; padding: 5px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; opacity: 0.6; margin-left: 10px;">
+                🧪 Hash Test
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        // Admin panel authentication logic with security features
+        
+        // Define global functions first
+        window.navigateToAdminPage = function(pageType) {
+            // Check if user is still logged in
+            if (localStorage.getItem('adminLoggedIn') !== 'true') {
+                alert('Oturum süreniz dolmuş. Lütfen tekrar giriş yapın.');
+                location.reload();
+                return;
+            }
+            
+            // Navigate to specific admin page
+            switch(pageType) {
+                case 'organizasyonlar':
+                    window.location.href = 'admin-organizasyonlar.html';
+                    break;
+                case 'gorseller':
+                    window.location.href = 'admin-gorseller.html';
+                    break;
+                case 'videolar':
+                    window.location.href = 'admin-videolar.html';
+                    break;
+                case 'metinler':
+                    window.location.href = 'admin-metinler.html';
+                    break;
+                default:
+                    alert('Geçersiz sayfa türü!');
+            }
+        };
+        
+        window.logout = function() {
+            // Clear all admin data
+            localStorage.removeItem('adminLoggedIn');
+            localStorage.removeItem('adminUsername');
+            localStorage.removeItem('adminLoginTime');
+            localStorage.removeItem('adminLoginAttempts');
+            localStorage.removeItem('adminLockoutUntil');
+            localStorage.removeItem('adminLastLoginTime');
+            
+            // Show logout message and reload
+            alert('Başarıyla çıkış yapıldı.');
+            setTimeout(() => {
+                location.reload();
+            }, 1000);
+        };
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('loginForm');
+            const usernameInput = document.getElementById('username');
+            const passwordInput = document.getElementById('password');
+            const loginButton = document.getElementById('loginButton');
+            const errorMessage = document.getElementById('errorMessage');
+            const successMessage = document.getElementById('successMessage');
+            const attemptsCounter = document.getElementById('attemptsCounter');
+            const remainingAttemptsSpan = document.getElementById('remainingAttempts');
+            
+            // Security variables
+            let loginAttempts = parseInt(localStorage.getItem('adminLoginAttempts') || '0');
+            let lockoutUntil = parseInt(localStorage.getItem('adminLockoutUntil') || '0');
+            let lastLoginTime = parseInt(localStorage.getItem('adminLastLoginTime') || '0');
+            
+            // Update attempts display
+            updateAttemptsDisplay();
+            
+            // Check if user is already logged in
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                showSuccessMessage('Zaten giriş yapmışsınız!');
+                setTimeout(() => {
+                    showAdminDashboard();
+                }, 1500);
+                return;
+            }
+            
+            // Check if account is locked out
+            if (isAccountLocked()) {
+                showLockoutMessage();
+                return;
+            }
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (isAccountLocked()) {
+                    showLockoutMessage();
+                    return;
+                }
+                
+                const username = usernameInput.value.trim();
+                const password = passwordInput.value.trim();
+                
+                // Basic validation
+                if (!username || !password) {
+                    showErrorMessage('Lütfen tüm alanları doldurun.');
+                    return;
+                }
+                
+                // Rate limiting check
+                if (isRateLimited()) {
+                    showErrorMessage('Çok hızlı giriş denemesi. Lütfen bekleyin.');
+                    return;
+                }
+                
+                // Authenticate user
+                authenticateUser(username, password);
+            });
+            
+            function authenticateUser(username, password) {
+                // Set loading state
+                setLoadingState(true);
+                
+                // Update last login time
+                lastLoginTime = Date.now();
+                localStorage.setItem('adminLastLoginTime', lastLoginTime.toString());
+                
+                // Simulate API call delay
+                setTimeout(() => {
+                                    // Enhanced security: Hash-based password verification
+                const hashedPassword = hashPassword(password);
+                const expectedHash = '49940189'; // This would be stored securely in a real app
+                
+                if (username === 'ugursarar' && hashedPassword === expectedHash) {
+                    // Success - Reset attempts and lockout
+                    loginAttempts = 0;
+                    localStorage.setItem('adminLoginAttempts', '0');
+                    localStorage.removeItem('adminLockoutUntil');
+                    
+                    localStorage.setItem('adminLoggedIn', 'true');
+                    localStorage.setItem('adminUsername', username);
+                    localStorage.setItem('adminLoginTime', Date.now().toString());
+                    
+                    // Log successful login
+                    logSecurityEvent('Başarılı Giriş', `Kullanıcı: ${username}, IP: ${getClientIP()}`);
+                    
+                    showSuccessMessage('Giriş başarılı! Yönlendiriliyorsunuz...');
+                    
+                    setTimeout(() => {
+                        showAdminDashboard();
+                    }, 1500);
+                } else {
+                    // Failed - Increment attempts
+                    loginAttempts++;
+                    localStorage.setItem('adminLoginAttempts', loginAttempts.toString());
+                    
+                    // Log failed attempt
+                    logSecurityEvent('Başarısız Giriş', `Kullanıcı: ${username}, Deneme: ${loginAttempts}, IP: ${getClientIP()}`);
+                    
+                    // Check if account should be locked
+                    if (loginAttempts >= 5) {
+                        const lockoutTime = Date.now() + (15 * 60 * 1000); // 15 minutes
+                        localStorage.setItem('adminLockoutUntil', lockoutTime.toString());
+                        logSecurityEvent('Hesap Kilitleme', `Kullanıcı: ${username}, Süre: 15 dakika`);
+                        showLockoutMessage();
+                    } else {
+                        showErrorMessage(`Giriş başarısız. Kalan deneme: ${5 - loginAttempts}`);
+                        passwordInput.value = '';
+                        passwordInput.focus();
+                    }
+                    
+                    updateAttemptsDisplay();
+                }
+                    
+                    setLoadingState(false);
+                }, 1000);
+            }
+            
+            function isAccountLocked() {
+                if (lockoutUntil > Date.now()) {
+                    return true;
+                }
+                return false;
+            }
+            
+            function isRateLimited() {
+                const timeSinceLastAttempt = Date.now() - lastLoginTime;
+                return timeSinceLastAttempt < 2000; // 2 seconds minimum between attempts
+            }
+            
+            function showLockoutMessage() {
+                const remainingTime = Math.ceil((lockoutUntil - Date.now()) / 1000 / 60);
+                errorMessage.innerHTML = `
+                    <div class="lockout-warning">
+                        🔒 Hesap geçici olarak kilitlendi!<br>
+                        ${remainingTime > 0 ? `${remainingTime} dakika sonra tekrar deneyin.` : 'Hesap kilitli.'}
+                    </div>
+                `;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                
+                // Disable form
+                loginForm.style.opacity = '0.5';
+                loginForm.style.pointerEvents = 'none';
+            }
+            
+            function updateAttemptsDisplay() {
+                const remaining = Math.max(0, 5 - loginAttempts);
+                remainingAttemptsSpan.textContent = remaining;
+                
+                if (remaining <= 2) {
+                    attemptsCounter.style.color = '#ef4444';
+                    attemptsCounter.style.fontWeight = 'bold';
+                } else {
+                    attemptsCounter.style.color = '#666';
+                    attemptsCounter.style.fontWeight = 'normal';
+                }
+            }
+            
+            // Simple hash function (in real app, use proper crypto)
+            function hashPassword(password) {
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    const char = password.charCodeAt(i);
+                    hash = ((hash << 5) - hash) + char;
+                    hash = hash & hash; // Convert to 32-bit integer
+                }
+                return Math.abs(hash).toString(16);
+            }
+            
+            // Security logging system
+            function logSecurityEvent(event, details) {
+                const timestamp = new Date().toLocaleString('tr-TR');
+                const logEntry = `[${timestamp}] ${event}: ${details}`;
+                
+                // Store in localStorage
+                const logs = JSON.parse(localStorage.getItem('adminSecurityLogs') || '[]');
+                logs.push(logEntry);
+                
+                // Keep only last 50 logs
+                if (logs.length > 50) {
+                    logs.shift();
+                }
+                
+                localStorage.setItem('adminSecurityLogs', JSON.stringify(logs));
+                
+                // Update display if visible
+                updateSecurityLogDisplay();
+            }
+            
+            function updateSecurityLogDisplay() {
+                const logContent = document.getElementById('logContent');
+                const logs = JSON.parse(localStorage.getItem('adminSecurityLogs') || '[]');
+                
+                if (logContent) {
+                    logContent.innerHTML = logs.slice(-10).reverse().map(log => 
+                        `<div style="margin: 5px 0; padding: 5px; background: rgba(0,0,0,0.05); border-radius: 4px;">${log}</div>`
+                    ).join('');
+                }
+            }
+            
+            // Toggle security log visibility (for debugging)
+            function toggleSecurityLog() {
+                const securityLog = document.getElementById('securityLog');
+                if (securityLog) {
+                    securityLog.style.display = securityLog.style.display === 'none' ? 'block' : 'none';
+                }
+            }
+            
+            // Get client IP (simulated - in real app this would be server-side)
+            function getClientIP() {
+                // This is a placeholder - in a real application, IP would come from server
+                return '127.0.0.1 (Local)';
+            }
+            
+            function setLoadingState(loading) {
+                if (loading) {
+                    loginButton.classList.add('loading');
+                    loginButton.disabled = true;
+                    loginButton.textContent = 'Giriş Yapılıyor...';
+                } else {
+                    loginButton.classList.remove('loading');
+                    loginButton.disabled = false;
+                    loginButton.textContent = 'Giriş Yap';
+                }
+            }
+            
+            function showErrorMessage(message) {
+                errorMessage.textContent = message;
+                errorMessage.style.display = 'block';
+                successMessage.style.display = 'none';
+                
+                // Auto-hide after 5 seconds
+                setTimeout(() => {
+                    errorMessage.style.display = 'none';
+                }, 5000);
+            }
+            
+            function showSuccessMessage(message) {
+                successMessage.textContent = message;
+                successMessage.style.display = 'block';
+                errorMessage.style.display = 'none';
+            }
+            
+            function showAdminDashboard() {
+                // Replace the container content with admin dashboard
+                const container = document.querySelector('.admin-container');
+                container.innerHTML = `
+                    <h1>Admin Dashboard</h1>
+                    <p>Hoş geldiniz, ${localStorage.getItem('adminUsername')}!</p>
+                    <div style="margin: 30px 0;">
+                        <h3>Hızlı İşlemler</h3>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px;">
+                            <button class="btn" id="btnOrganizasyonlar" style="background: linear-gradient(135deg, #667eea, #764ba2); border: none; color: white; padding: 15px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                                🎯 Organizasyonları Düzenle
+                            </button>
+                            <button class="btn" id="btnGorseller" style="background: linear-gradient(135deg, #f093fb, #f5576c); border: none; color: white; padding: 15px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                                🖼️ Görselleri Güncelle
+                            </button>
+                            <button class="btn" id="btnVideolar" style="background: linear-gradient(135deg, #4facfe, #00f2fe); border: none; color: white; padding: 15px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                                🎥 Videoları Yönet
+                            </button>
+                            <button class="btn" id="btnMetinler" style="background: linear-gradient(135deg, #43e97b, #38f9d7); border: none; color: white; padding: 15px; border-radius: 10px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                                📝 Metinleri Düzenle
+                            </button>
+                        </div>
+                    </div>
+                    <button class="btn" id="btnLogout" style="background: #ef4444; border-color: #ef4444; margin-top: 20px;">Çıkış Yap</button>
+                    <a href="index.html" class="back-link" style="margin-top: 20px;">← Ana Sayfaya Dön</a>
+                `;
+                
+                // Add event listeners to buttons
+                document.getElementById('btnOrganizasyonlar').addEventListener('click', () => navigateToAdminPage('organizasyonlar'));
+                document.getElementById('btnGorseller').addEventListener('click', () => navigateToAdminPage('gorseller'));
+                document.getElementById('btnVideolar').addEventListener('click', () => navigateToAdminPage('videolar'));
+                document.getElementById('btnMetinler').addEventListener('click', () => navigateToAdminPage('metinler'));
+                document.getElementById('btnLogout').addEventListener('click', logout);
+            }
+            
+
+            
+            // Session timeout monitoring
+            function startSessionTimer() {
+                const sessionTimeout = 30 * 60 * 1000; // 30 minutes
+                const loginTime = parseInt(localStorage.getItem('adminLoginTime') || '0');
+                
+                if (loginTime > 0) {
+                    const timeRemaining = sessionTimeout - (Date.now() - loginTime);
+                    
+                    if (timeRemaining <= 0) {
+                        // Session expired
+                        logout();
+                        return;
+                    }
+                    
+                    // Show warning 5 minutes before expiry
+                    if (timeRemaining <= 5 * 60 * 1000) {
+                        showSessionWarning(Math.ceil(timeRemaining / 1000 / 60));
+                    }
+                    
+                    // Check again in 1 minute
+                    setTimeout(startSessionTimer, 60 * 1000);
+                }
+            }
+            
+            function showSessionWarning(minutes) {
+                if (!document.getElementById('sessionWarning')) {
+                    const warning = document.createElement('div');
+                    warning.id = 'sessionWarning';
+                    warning.className = 'security-warning';
+                    warning.innerHTML = `⚠️ Oturumunuz ${minutes} dakika sonra sonlanacak. Lütfen kaydedin.`;
+                    warning.style.position = 'fixed';
+                    warning.style.top = '20px';
+                    warning.style.right = '20px';
+                    warning.style.style.zIndex = '1000';
+                    warning.style.maxWidth = '300px';
+                    
+                    document.body.appendChild(warning);
+                    
+                    // Auto-remove after 10 seconds
+                    setTimeout(() => {
+                        if (warning.parentNode) {
+                            warning.parentNode.removeChild(warning);
+                        }
+                    }, 10000);
+                }
+            }
+            
+            // Test hash function for debugging
+            window.testHash = function() {
+                const testPassword = prompt('Test edilecek şifreyi girin:');
+                if (testPassword) {
+                    const hash = hashPassword(testPassword);
+                    alert(`Şifre: ${testPassword}\nHash: ${hash}`);
+                    console.log(`Şifre: ${testPassword}, Hash: ${hash}`);
+                }
+            };
+            
+            // Start session timer if logged in
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                startSessionTimer();
+            }
+        });
+    </script>
+</body>
+</html>

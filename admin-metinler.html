@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metinleri Düzenle - Admin Paneli</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <style>
+        /* Admin panel specific styles */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            color: var(--current-text);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Animated background elements */
+        .animated-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .floating-shape:nth-child(1) {
+            width: 80px;
+            height: 80px;
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            animation-duration: 8s;
+        }
+
+        .floating-shape:nth-child(2) {
+            width: 120px;
+            height: 120px;
+            top: 60%;
+            right: 15%;
+            animation-delay: 2s;
+            animation-duration: 10s;
+        }
+
+        .floating-shape:nth-child(3) {
+            width: 60px;
+            height: 60px;
+            bottom: 20%;
+            left: 20%;
+            animation-delay: 4s;
+            animation-duration: 7s;
+        }
+
+        /* Keyframe animations */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            33% { transform: translateY(-20px) rotate(120deg); }
+            66% { transform: translateY(10px) rotate(240deg); }
+        }
+
+        .admin-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-header h1 {
+            color: #667eea;
+            margin: 0;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-header .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .admin-header .user-info span {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .admin-header .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .admin-header .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .admin-header .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .admin-header .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .admin-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .admin-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .admin-card h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #f0f0f0;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+
+        .form-group input[type="text"]:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+            outline: none;
+            background: rgba(255, 255, 255, 1);
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+            line-height: 1.6;
+        }
+
+        .form-group .char-counter {
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .form-group .char-counter.warning {
+            color: #f59e0b;
+        }
+
+        .form-group .char-counter.danger {
+            color: #ef4444;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .texts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .text-card {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .text-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .text-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+
+        .text-card .text-content {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+            max-height: 100px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .text-card .text-content.expanded {
+            max-height: none;
+        }
+
+        .text-card .text-content::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 100%;
+            height: 20px;
+            background: linear-gradient(transparent, rgba(255, 255, 255, 0.9));
+            pointer-events: none;
+        }
+
+        .text-card .text-content.expanded::after {
+            display: none;
+        }
+
+        .text-card .expand-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 12px;
+            text-decoration: underline;
+            margin-bottom: 15px;
+        }
+
+        .text-card .meta-info {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 15px;
+            padding: 8px;
+            background: rgba(0, 0, 0, 0.05);
+            border-radius: 6px;
+        }
+
+        .text-card .actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .text-card .btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .category-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top: 2px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #059669;
+            text-align: center;
+            display: none;
+        }
+
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            color: #dc2626;
+            text-align: center;
+            display: none;
+        }
+
+        .text-editor-toolbar {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px 8px 0 0;
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .text-editor-toolbar button {
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .text-editor-toolbar button:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .text-editor-toolbar button.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+
+        .text-editor-content {
+            border: 1px solid #e9ecef;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            min-height: 120px;
+            padding: 12px;
+            background: white;
+            font-family: inherit;
+            line-height: 1.6;
+            resize: vertical;
+        }
+
+        @media (max-width: 768px) {
+            .admin-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .admin-header .user-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .texts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                width: 100%;
+                margin-right: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Elements -->
+    <div class="animated-bg">
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+        <div class="floating-shape"></div>
+    </div>
+    
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <h1>
+            ✏️ Metinleri Düzenle
+        </h1>
+        <div class="user-info">
+            <span>Hoş geldiniz, <strong id="username">Admin</strong></span>
+            <a href="admin.html" class="btn btn-primary">← Ana Paneli</a>
+            <button onclick="logout()" class="btn btn-danger">Çıkış Yap</button>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="admin-container">
+        <!-- Success/Error Messages -->
+        <div id="successMessage" class="success-message"></div>
+        <div id="errorMessage" class="error-message"></div>
+
+        <!-- Add New Text -->
+        <div class="admin-card">
+            <h2>➕ Yeni Metin Ekle</h2>
+            <form id="addTextForm">
+                <div class="form-group">
+                    <label for="textTitle">Metin Başlığı</label>
+                    <input type="text" id="textTitle" name="textTitle" required maxlength="100">
+                    <div class="char-counter" id="titleCounter">0/100</div>
+                </div>
+                <div class="form-group">
+                    <label for="textCategory">Kategori</label>
+                    <select id="textCategory" name="textCategory" required>
+                        <option value="">Seçiniz</option>
+                        <option value="anasayfa">Anasayfa</option>
+                        <option value="hakkimizda">Hakkımızda</option>
+                        <option value="hizmetler">Hizmetler</option>
+                        <option value="organizasyonlar">Organizasyonlar</option>
+                        <option value="iletisim">İletişim</option>
+                        <option value="genel">Genel</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="textContent">Metin İçeriği</label>
+                    <div class="text-editor-toolbar">
+                        <button type="button" onclick="formatText('bold')" title="Kalın">B</button>
+                        <button type="button" onclick="formatText('italic')" title="İtalik">I</button>
+                        <button type="button" onclick="formatText('underline')" title="Altı Çizili">U</button>
+                        <button type="button" onclick="formatText('insertUnorderedList')" title="Madde Listesi">•</button>
+                        <button type="button" onclick="formatText('insertOrderedList')" title="Numaralı Liste">1.</button>
+                        <button type="button" onclick="formatText('createLink')" title="Link Ekle">🔗</button>
+                    </div>
+                    <div class="text-editor-content" id="textContent" contenteditable="true" data-placeholder="Metin içeriğini buraya yazın..."></div>
+                    <div class="char-counter" id="contentCounter">0/2000</div>
+                </div>
+                <div class="form-group">
+                    <label for="textPriority">Öncelik</label>
+                    <select id="textPriority" name="textPriority">
+                        <option value="low">Düşük</option>
+                        <option value="medium" selected>Orta</option>
+                        <option value="high">Yüksek</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-success">Metin Ekle</button>
+            </form>
+        </div>
+
+        <!-- Existing Texts -->
+        <div class="admin-card">
+            <h2>📋 Mevcut Metinler</h2>
+            <div id="textsList" class="loading">
+                Metinler yükleniyor...
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Authentication check
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check if user is logged in
+            if (localStorage.getItem('adminLoggedIn') !== 'true') {
+                alert('Bu sayfaya erişim yetkiniz yok! Lütfen giriş yapın.');
+                window.location.href = 'admin.html';
+                return;
+            }
+
+            // Check session timeout
+            const loginTime = parseInt(localStorage.getItem('adminLoginTime') || '0');
+            const sessionTimeout = 30 * 60 * 1000; // 30 minutes
+            
+            if (Date.now() - loginTime > sessionTimeout) {
+                alert('Oturum süreniz dolmuş! Lütfen tekrar giriş yapın.');
+                logout();
+                return;
+            }
+
+            // Update username display
+            const username = localStorage.getItem('adminUsername') || 'Admin';
+            document.getElementById('username').textContent = username;
+
+            // Load texts
+            loadTexts();
+
+            // Form submission
+            document.getElementById('addTextForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                addNewText();
+            });
+
+            // Character counters
+            setupCharacterCounters();
+
+            // Text editor setup
+            setupTextEditor();
+        });
+
+        // Setup character counters
+        function setupCharacterCounters() {
+            const titleInput = document.getElementById('textTitle');
+            const titleCounter = document.getElementById('titleCounter');
+            const contentDiv = document.getElementById('textContent');
+            const contentCounter = document.getElementById('contentCounter');
+
+            titleInput.addEventListener('input', function() {
+                const count = this.value.length;
+                titleCounter.textContent = `${count}/100`;
+                updateCounterStyle(titleCounter, count, 100);
+            });
+
+            contentDiv.addEventListener('input', function() {
+                const count = this.textContent.length;
+                contentCounter.textContent = `${count}/2000`;
+                updateCounterStyle(contentCounter, count, 2000);
+            });
+        }
+
+        // Update counter style based on count
+        function updateCounterStyle(counter, count, max) {
+            counter.className = 'char-counter';
+            if (count > max * 0.9) {
+                counter.classList.add('warning');
+            }
+            if (count > max) {
+                counter.classList.add('danger');
+            }
+        }
+
+        // Setup text editor
+        function setupTextEditor() {
+            const contentDiv = document.getElementById('textContent');
+            
+            // Set placeholder
+            contentDiv.addEventListener('focus', function() {
+                if (this.textContent === '') {
+                    this.textContent = '';
+                }
+            });
+
+            contentDiv.addEventListener('blur', function() {
+                if (this.textContent.trim() === '') {
+                    this.textContent = '';
+                }
+            });
+        }
+
+        // Format text in editor
+        function formatText(command) {
+            document.execCommand(command, false, null);
+            document.getElementById('textContent').focus();
+        }
+
+        // Load texts from localStorage
+        function loadTexts() {
+            const textsList = document.getElementById('textsList');
+            const texts = JSON.parse(localStorage.getItem('adminTexts') || '[]');
+            
+            if (texts.length === 0) {
+                textsList.innerHTML = '<p style="text-align: center; color: #666;">Henüz metin eklenmemiş.</p>';
+                return;
+            }
+
+            textsList.innerHTML = `
+                <div class="texts-grid">
+                    ${texts.map((text, index) => `
+                        <div class="text-card">
+                            <div class="category-badge">${text.category}</div>
+                            <h3>${text.title}</h3>
+                            <div class="text-content" id="textContent${index}">
+                                ${text.content}
+                            </div>
+                            <button class="expand-btn" onclick="toggleTextExpansion(${index})">Devamını Oku</button>
+                            <div class="meta-info">
+                                <strong>Öncelik:</strong> ${getPriorityText(text.priority)}<br>
+                                <strong>Oluşturulma:</strong> ${new Date(text.createdAt).toLocaleDateString('tr-TR')}
+                                ${text.updatedAt ? `<br><strong>Güncellenme:</strong> ${new Date(text.updatedAt).toLocaleDateString('tr-TR')}` : ''}
+                            </div>
+                            <div class="actions">
+                                <button onclick="editText(${index})" class="btn btn-warning">Düzenle</button>
+                                <button onclick="deleteText(${index})" class="btn btn-danger">Sil</button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        // Get priority text
+        function getPriorityText(priority) {
+            const priorities = {
+                'low': 'Düşük',
+                'medium': 'Orta',
+                'high': 'Yüksek'
+            };
+            return priorities[priority] || priority;
+        }
+
+        // Toggle text expansion
+        function toggleTextExpansion(index) {
+            const textContent = document.getElementById(`textContent${index}`);
+            const expandBtn = textContent.nextElementSibling;
+            
+            if (textContent.classList.contains('expanded')) {
+                textContent.classList.remove('expanded');
+                expandBtn.textContent = 'Devamını Oku';
+            } else {
+                textContent.classList.add('expanded');
+                expandBtn.textContent = 'Daha Az Göster';
+            }
+        }
+
+        // Add new text
+        function addNewText() {
+            const formData = new FormData(document.getElementById('addTextForm'));
+            const contentDiv = document.getElementById('textContent');
+            
+            if (!contentDiv.textContent.trim()) {
+                showMessage('Lütfen metin içeriği girin!', 'error');
+                return;
+            }
+
+            const newText = {
+                title: formData.get('textTitle'),
+                category: formData.get('textCategory'),
+                content: contentDiv.innerHTML,
+                priority: formData.get('textPriority'),
+                createdAt: new Date().toISOString()
+            };
+
+            // Get existing texts
+            const texts = JSON.parse(localStorage.getItem('adminTexts') || '[]');
+            texts.push(newText);
+            
+            // Save to localStorage
+            localStorage.setItem('adminTexts', JSON.stringify(texts));
+            
+            // Show success message
+            showMessage('Metin başarıyla eklendi!', 'success');
+            
+            // Reset form
+            document.getElementById('addTextForm').reset();
+            contentDiv.innerHTML = '';
+            document.getElementById('titleCounter').textContent = '0/100';
+            document.getElementById('contentCounter').textContent = '0/2000';
+            
+            // Reload texts list
+            loadTexts();
+        }
+
+        // Edit text
+        function editText(index) {
+            const texts = JSON.parse(localStorage.getItem('adminTexts') || '[]');
+            const text = texts[index];
+            
+            if (!text) return;
+            
+            // Create edit form
+            const editForm = `
+                <div class="admin-card">
+                    <h2>✏️ Metin Düzenle: ${text.title}</h2>
+                    <form id="editTextForm">
+                        <input type="hidden" id="editIndex" value="${index}">
+                        <div class="form-group">
+                            <label for="editTextTitle">Metin Başlığı</label>
+                            <input type="text" id="editTextTitle" name="textTitle" value="${text.title}" required maxlength="100">
+                            <div class="char-counter" id="editTitleCounter">${text.title.length}/100</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editTextCategory">Kategori</label>
+                            <select id="editTextCategory" name="textCategory" required>
+                                <option value="anasayfa" ${text.category === 'anasayfa' ? 'selected' : ''}>Anasayfa</option>
+                                <option value="hakkimizda" ${text.category === 'hakkimizda' ? 'selected' : ''}>Hakkımızda</option>
+                                <option value="hizmetler" ${text.category === 'hizmetler' ? 'selected' : ''}>Hizmetler</option>
+                                <option value="organizasyonlar" ${text.category === 'organizasyonlar' ? 'selected' : ''}>Organizasyonlar</option>
+                                <option value="iletisim" ${text.category === 'iletisim' ? 'selected' : ''}>İletişim</option>
+                                <option value="genel" ${text.category === 'genel' ? 'selected' : ''}>Genel</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="editTextContent">Metin İçeriği</label>
+                            <div class="text-editor-toolbar">
+                                <button type="button" onclick="formatText('bold')" title="Kalın">B</button>
+                                <button type="button" onclick="formatText('italic')" title="İtalik">I</button>
+                                <button type="button" onclick="formatText('underline')" title="Altı Çizili">U</button>
+                                <button type="button" onclick="formatText('insertUnorderedList')" title="Madde Listesi">•</button>
+                                <button type="button" onclick="formatText('insertOrderedList')" title="Numaralı Liste">1.</button>
+                                <button type="button" onclick="formatText('createLink')" title="Link Ekle">🔗</button>
+                            </div>
+                            <div class="text-editor-content" id="editTextContent" contenteditable="true">${text.content}</div>
+                            <div class="char-counter" id="editContentCounter">${text.content.replace(/<[^>]*>/g, '').length}/2000</div>
+                        </div>
+                        <div class="form-group">
+                            <label for="editTextPriority">Öncelik</label>
+                            <select id="editTextPriority" name="textPriority">
+                                <option value="low" ${text.priority === 'low' ? 'selected' : ''}>Düşük</option>
+                                <option value="medium" ${text.priority === 'medium' ? 'selected' : ''}>Orta</option>
+                                <option value="high" ${text.priority === 'high' ? 'selected' : ''}>Yüksek</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-success">Güncelle</button>
+                        <button type="button" onclick="cancelEdit()" class="btn btn-warning">İptal</button>
+                    </form>
+                </div>
+            `;
+            
+            // Replace texts list with edit form
+            document.getElementById('textsList').parentElement.innerHTML = editForm;
+            
+            // Setup edit form counters
+            setupEditFormCounters();
+            
+            // Add form submission handler
+            document.getElementById('editTextForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                updateText();
+            });
+        }
+
+        // Setup edit form counters
+        function setupEditFormCounters() {
+            const titleInput = document.getElementById('editTextTitle');
+            const titleCounter = document.getElementById('editTitleCounter');
+            const contentDiv = document.getElementById('editTextContent');
+            const contentCounter = document.getElementById('editContentCounter');
+
+            titleInput.addEventListener('input', function() {
+                const count = this.value.length;
+                titleCounter.textContent = `${count}/100`;
+                updateCounterStyle(titleCounter, count, 100);
+            });
+
+            contentDiv.addEventListener('input', function() {
+                const count = contentDiv.textContent.length;
+                contentCounter.textContent = `${count}/2000`;
+                updateCounterStyle(contentCounter, count, 2000);
+            });
+        }
+
+        // Update text
+        function updateText() {
+            const index = parseInt(document.getElementById('editIndex').value);
+            const formData = new FormData(document.getElementById('editTextForm'));
+            const contentDiv = document.getElementById('editTextContent');
+            
+            const texts = JSON.parse(localStorage.getItem('adminTexts') || '[]');
+            
+            if (texts[index]) {
+                texts[index] = {
+                    ...texts[index],
+                    title: formData.get('textTitle'),
+                    category: formData.get('textCategory'),
+                    content: contentDiv.innerHTML,
+                    priority: formData.get('textPriority'),
+                    updatedAt: new Date().toISOString()
+                };
+                
+                localStorage.setItem('adminTexts', JSON.stringify(texts));
+                showMessage('Metin başarıyla güncellendi!', 'success');
+                
+                // Reload the page to show updated list
+                setTimeout(() => {
+                    location.reload();
+                }, 1500);
+            }
+        }
+
+        // Cancel edit
+        function cancelEdit() {
+            location.reload();
+        }
+
+        // Delete text
+        function deleteText(index) {
+            if (confirm('Bu metni silmek istediğinizden emin misiniz?')) {
+                const texts = JSON.parse(localStorage.getItem('adminTexts') || '[]');
+                const deletedText = texts[index];
+                
+                texts.splice(index, 1);
+                localStorage.setItem('adminTexts', JSON.stringify(texts));
+                
+                showMessage(`"${deletedText.title}" metni silindi!`, 'success');
+                loadTexts();
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageElement = document.getElementById(type === 'success' ? 'successMessage' : 'errorMessage');
+            messageElement.textContent = message;
+            messageElement.style.display = 'block';
+            
+            setTimeout(() => {
+                messageElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // Logout function
+        function logout() {
+            if (confirm('Çıkış yapmak istediğinizden emin misiniz?')) {
+                localStorage.removeItem('adminLoggedIn');
+                localStorage.removeItem('adminUsername');
+                localStorage.removeItem('adminLoginTime');
+                window.location.href = 'admin.html';
+            }
+        }
+
+        // Session monitoring
+        setInterval(() => {
+            const loginTime = parseInt(localStorage.getItem('adminLoginTime') || '0');
+            const sessionTimeout = 30 * 60 * 1000; // 30 minutes
+            
+            if (Date.now() - loginTime > sessionTimeout) {
+                alert('Oturum süreniz dolmuş! Lütfen tekrar giriş yapın.');
+                logout();
+            }
+        }, 60000); // Check every minute
+    </script>
+</body>
+</html>
